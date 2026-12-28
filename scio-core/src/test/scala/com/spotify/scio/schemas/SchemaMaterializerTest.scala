@@ -109,6 +109,32 @@ final class SchemaMaterializerTest extends AnyFlatSpec with Matchers {
     )
   }
 
+  it should "round trip maps with record keys and values" in {
+    case class Key(id: Int)
+    case class Value(count: Long)
+
+    val (_, toRow, fromRow) = SchemaMaterializer.materialize(Schema[Map[Key, Value]])
+    val values = List(Map.empty[Key, Value], Map(Key(1) -> Value(2L), Key(3) -> Value(4L)))
+
+    values.foreach(value => fromRow(toRow(value)) shouldBe value)
+  }
+
+  it should "round trip maps containing nested collections" in {
+    case class Value(count: Long)
+
+    val (_, toRow, fromRow) = SchemaMaterializer.materialize(Schema[Map[String, List[Value]]])
+    val value = Map("empty" -> List.empty[Value], "items" -> List(Value(2L), Value(3L)))
+
+    fromRow(toRow(value)) shouldBe value
+  }
+
+  it should "round trip maps with primitive keys and values" in {
+    val (_, toRow, fromRow) = SchemaMaterializer.materialize(Schema[Map[String, Int]])
+    val value = Map("a" -> 1, "b" -> 2)
+
+    fromRow(toRow(value)) shouldBe value
+  }
+
   it should "support logical types" in {
     import java.net.URI
     val uriSchema = LogicalType[URI, String](

@@ -162,8 +162,8 @@ object SchemaMaterializer {
       .toMap(v)
       .forEach(new BiConsumer[A, B] {
         override def accept(t: A, u: B): Unit = {
-          val kd = dispatchEncode(schema.keySchema, fieldType.getCollectionElementType)(t)
-          val vd = dispatchEncode(schema.valueSchema, fieldType.getCollectionElementType)(u)
+          val kd = dispatchEncode(schema.keySchema, fieldType.getMapKeyType)(t)
+          val vd = dispatchEncode(schema.valueSchema, fieldType.getMapValueType)(u)
 
           h.put(kd, vd)
 
